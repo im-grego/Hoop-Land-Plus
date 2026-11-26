@@ -17,6 +17,7 @@ export const DEFAULT_PARAMS = {
   realClasses: false, // hand-built draft classes (realclasses.js), set by the realistic NBA setup    // ask at the start of each offseason whether to add expansion teams   // owner ultimatums and firings for your team (false: never fired)
   pixelIcons: true,   // app look: white pixel icons on buttons (false: emoji)
   hidePotential: false,   // app look: hide potential, its ups and downs and regression age (Edit mode still shows them)
+  cpuTrading: true,   // the game's CPU Trading setting, written into the pro league on export (on by default)
   // Upgrade points by age band: [maxAge, minPts, maxPts]. Older players get none.
   ageBands: [
     [20, 4, 6],
