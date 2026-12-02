@@ -76,13 +76,17 @@ import { presserQuestions, presserStories, promiseStories, leagueGram, teamSitua
 import { runCombine, hoopGram, DRILLS, MEASURES, inchStr, fracIn, fmtDrill, medicalFlag, combinePct, pctTier } from './predraft.js';
 import { BUILT_IN_APP_KEY, dropboxFetchShared, dropboxShareLink, dropboxUploadFixed, dropboxConfig, saveDropboxConfig, dropboxConnected, disconnectDropbox, dropboxAuthUrl, dropboxFinishAuth, dropboxUpload, dropboxPath, dropboxPut, dropboxGet } from './dropbox.js';
 
-const APP_VERSION = '0.369.20';
+const APP_VERSION = '0.369.21';
 // What players see: the public beta's own count. APP_VERSION stays the build number (cache, bug reports).
 const SHOWN_VERSION = 'Beta 0.2.2';
 // The dev log: what each release added, biggest first. Tapping the version opens it; a red dot marks a release
 // the player hasn't looked at yet.
 const DEVLOG = [
   { v: 'Beta 0.2.2', sections: [
+    ['New Settings', [
+      'Hide Potential (Settings → Basics → Look): potential stars, potential ups and downs and regression age stay out of sight, like the game\'s Hide Potential',
+      'CPU Trading (Settings → League AI → CPU Teams): turn the game\'s CPU trading on or off (on by default)',
+    ]],
     ['Bug Fixes', [
       'Saves no longer get stuck after the play-in (coaches the app hires now get their season record), and saves that already have the problem are repaired on load',
       'Stuck save? Tap Start the Playoffs to set the first round from the standings',
@@ -3689,11 +3693,15 @@ function bugReportText() {
 const footerGrid = () => communityRow(`${roadmapBtn()}<button class="ver-badge ver-btn" data-act="devlog"><span class="ver-txt"><span>${isSupporter() ? '<b class="gold">★</b> ' : ''}${SHOWN_VERSION}</span><span class="ver-new">What's new</span></span>${devlogUnseen() ? '<span class="ndot blink">1</span>' : ''}</button>`);
 // After an update, the patch notes open by themselves once, for anyone who has used the app before (a first visit
 // just gets the red dot).
+// Popups that open by themselves: one a day at most, so nobody gets a stack of them.
+function autoPopupOk() {
+  try { const d = new Date().toISOString().slice(0, 10); if (localStorage.getItem('hlc:autopop') === d) return false; localStorage.setItem('hlc:autopop', d); return true; } catch { return false; }
+}
 function devlogAuto() {
   try {
     if (!devlogUnseen()) return;
     const used = Object.keys(localStorage).some(k => k.startsWith('hlc') && k !== devlogKey);
-    if (used) setTimeout(() => { if (!document.querySelector('.overlay') && !supLinkVisit) actions.devlog(); }, 900);
+    if (used) setTimeout(() => { if (!document.querySelector('.overlay') && !supLinkVisit && autoPopupOk()) actions.devlog(); }, 900);
   } catch { /* ignore */ }
 }
 actions.devlog = () => {
@@ -25000,9 +25008,12 @@ render();
 // A one-time thank-you after the first month (33,000+ visits), once per device, after any other notice is closed.
 // Low key: the Ko-fi link is there, the main button just goes back to the app. The card stays on the title screen.
 const THANKS_NOTICE = 'hlc:notice:thanks-month1';
+// Someone who had used the app before this visit (a first visit gets no popups).
+const THANKS_USED = (() => { try { return Object.keys(localStorage).some(k => k.startsWith('hlc') && !k.startsWith('hlc:notice') && k !== 'hlc:autopop'); } catch { return false; } })();
 function thanksNotice(tries = 0) {
-  try { if (localStorage.getItem(THANKS_NOTICE) || isSupporter()) return; } catch { return; }
+  try { if (localStorage.getItem(THANKS_NOTICE) || isSupporter() || !THANKS_USED) return; } catch { return; }
   if (document.querySelector('.overlay')) { if (tries < 120) setTimeout(() => thanksNotice(tries + 1), 1000); return; }
+  if (supLinkVisit || !autoPopupOk()) return;   // another popup had today's turn: try again another day
   try { localStorage.setItem(THANKS_NOTICE, '1'); } catch { return; }
   countEvent('thanks-shown');
   choiceBox(`<b>Thank you! 🙏</b><br><br>Hoop Land Plus had over <b>33,000 visits</b> in its first month.<br><br>The app is free and always will be. If you're enjoying it, you can support it on Ko-fi.`,
@@ -25010,14 +25021,6 @@ function thanksNotice(tries = 0) {
 }
 setTimeout(thanksNotice, 2500);
 
-// New settings, said once on screen (no What's New entry): where to find them.
-const SETTINGS_NOTICE = 'hlc:notice:settings-hidepot-cputrade';
-function newSettingsNotice() {
-  try { if (localStorage.getItem(SETTINGS_NOTICE)) return; localStorage.setItem(SETTINGS_NOTICE, '1'); } catch { return; }
-  choiceBox(`<b>New in Settings</b><br><br>🙈 <b>Hide Potential</b> · Settings → Basics → Look. Keep potential stars, potential ups and downs and regression age out of sight, like the game's Hide Potential.<br><br>🔁 <b>CPU Trading</b> · Settings → League AI → CPU Teams. Turn the game's CPU trading on or off. It's on by default.`,
-    [['set', 'Open Settings', 'focus'], ['ok', 'Got It']]).then(r => { if (r === 'set') go('settings', { tab: 'basics' }); });
-}
-setTimeout(newSettingsNotice, 1500);
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').then(reg => reg.update()).catch(() => {});
