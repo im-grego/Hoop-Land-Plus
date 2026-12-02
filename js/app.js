@@ -76,7 +76,7 @@ import { presserQuestions, presserStories, promiseStories, leagueGram, teamSitua
 import { runCombine, hoopGram, DRILLS, MEASURES, inchStr, fracIn, fmtDrill, medicalFlag, combinePct, pctTier } from './predraft.js';
 import { BUILT_IN_APP_KEY, dropboxFetchShared, dropboxShareLink, dropboxUploadFixed, dropboxConfig, saveDropboxConfig, dropboxConnected, disconnectDropbox, dropboxAuthUrl, dropboxFinishAuth, dropboxUpload, dropboxPath, dropboxPut, dropboxGet } from './dropbox.js';
 
-const APP_VERSION = '0.369.12';
+const APP_VERSION = '0.369.13';
 // What players see: the public beta's own count. APP_VERSION stays the build number (cache, bug reports).
 const SHOWN_VERSION = 'Beta 0.2.2';
 // The dev log: what each release added, biggest first. Tapping the version opens it; a red dot marks a release
@@ -3550,7 +3550,7 @@ async function checkSupporterCode(code) {
     return id ? { id, name: rest.join('|').slice(0, 24) } : null;
   } catch { return null; }
 }
-const APP_ICONS = [['classic', 'Classic'], ['sunset', 'Sunset'], ['night', 'Night'], ['gold', 'Gold'], ['purple', 'Purple'], ['green', 'Green'], ['red', 'Red']];
+const APP_ICONS = [['classic', 'Classic'], ['sunset', 'Sunset'], ['night', 'Night'], ['gold', 'Gold'], ['purple', 'Purple'], ['green', 'Green'], ['red', 'Red'], ['pink', 'Pink']];
 const iconSrc = (k, n = 180) => (k === 'classic' ? `icons/app-${n}.png` : `icons/alt/${k}-${n}.png`);
 function applyAppIcon() {
   let k = 'classic'; try { k = (isSupporter() && localStorage.getItem(ICON_KEY)) || 'classic'; } catch { /* classic */ }
