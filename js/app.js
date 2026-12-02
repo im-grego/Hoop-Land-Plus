@@ -76,7 +76,7 @@ import { presserQuestions, presserStories, promiseStories, leagueGram, teamSitua
 import { runCombine, hoopGram, DRILLS, MEASURES, inchStr, fracIn, fmtDrill, medicalFlag, combinePct, pctTier } from './predraft.js';
 import { BUILT_IN_APP_KEY, dropboxFetchShared, dropboxShareLink, dropboxUploadFixed, dropboxConfig, saveDropboxConfig, dropboxConnected, disconnectDropbox, dropboxAuthUrl, dropboxFinishAuth, dropboxUpload, dropboxPath, dropboxPut, dropboxGet } from './dropbox.js';
 
-const APP_VERSION = '0.369.16';
+const APP_VERSION = '0.369.17';
 // What players see: the public beta's own count. APP_VERSION stays the build number (cache, bug reports).
 const SHOWN_VERSION = 'Beta 0.2.2';
 // The dev log: what each release added, biggest first. Tapping the version opens it; a red dot marks a release
@@ -3544,9 +3544,9 @@ async function codeHash(code) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`hlp:${code}`));
   return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
-async function activeCodes(fresh) {
+async function activeCodes() {
   try {
-    const r = await fetchData('data/supporters.json' + (fresh ? `?t=${Date.now()}` : ''));
+    const r = await fetchData(`data/supporters.json?t=${Date.now()}`, { cache: 'no-store' });   // always the latest list (names, codes)
     const j = await r.json(); state.supporters = j.names || [];
     return j.codes || {};
   } catch { return null; }   // offline: can't tell
@@ -3562,7 +3562,7 @@ function applyAppIcon() {
 async function redeemSupporter(raw, quiet = false) {
   const code = normCode(raw);
   if (!code) { if (!quiet) toast('Enter your code', 'It looks like SUPPORTER-3942.'); return false; }
-  const list = await activeCodes(true);
+  const list = await activeCodes();
   if (!list) { if (!quiet) toast('No connection', 'Connect to the internet to unlock, then try again.'); return false; }
   const h = await codeHash(code);
   if (!(h in list)) { if (!quiet) toast('That code isn\'t active', 'Check the number, or message the developer on Ko-fi or Discord.'); return false; }
@@ -3583,8 +3583,8 @@ const supLabel = () => (supporter?.name ? esc(supporter.name) : `#${supporter?.n
   if (!code) return;
   supporter = { num: code.slice(-4), name: '' }; applyAppIcon(); render();
   const day = new Date().toISOString().slice(0, 10);
-  if (seen === day) { const list = await activeCodes(false); if (list) { supporter.name = list[await codeHash(code)] || ''; render(); } return; }
-  const list = await activeCodes(true);
+  if (seen === day) { const list = await activeCodes(); if (list) { supporter.name = list[await codeHash(code)] || ''; render(); } return; }
+  const list = await activeCodes();
   if (!list) return;   // offline: keep it
   const h = await codeHash(code);
   if (!(h in list)) { try { localStorage.removeItem(SUPPORTER_KEY); } catch { /* ignore */ } supporter = null; applyAppIcon(); render(); return; }
@@ -3601,7 +3601,7 @@ screens.supporter = () => {
   const on = isSupporter();
   let cur = 'classic'; try { cur = localStorage.getItem(ICON_KEY) || 'classic'; } catch { /* classic */ }
   const wall = state.supporters;
-  if (!wall) fetchData('data/supporters.json').then(r => r.json()).then(j => { state.supporters = j.names || []; render(); }).catch(() => { state.supporters = []; render(); });
+  if (!wall) fetchData(`data/supporters.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).then(j => { state.supporters = j.names || []; render(); }).catch(() => { state.supporters = []; render(); });
   layout({
     title: 'Supporters',
     body: `${on ? `<fieldset class="frame"><legend>★ Supporter</legend><p class="note">Thank you${supporter.name ? `, <b>${esc(supporter.name)}</b>` : ''}! You're supporter <b>#${supporter.num}</b>. Your badge shows on the title screen and next to the version.</p></fieldset>
