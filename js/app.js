@@ -76,7 +76,7 @@ import { presserQuestions, presserStories, promiseStories, leagueGram, teamSitua
 import { runCombine, hoopGram, DRILLS, MEASURES, inchStr, fracIn, fmtDrill, medicalFlag, combinePct, pctTier } from './predraft.js';
 import { BUILT_IN_APP_KEY, dropboxFetchShared, dropboxShareLink, dropboxUploadFixed, dropboxConfig, saveDropboxConfig, dropboxConnected, disconnectDropbox, dropboxAuthUrl, dropboxFinishAuth, dropboxUpload, dropboxPath, dropboxPut, dropboxGet } from './dropbox.js';
 
-const APP_VERSION = '0.369.23';
+const APP_VERSION = '0.369.24';
 // What players see: the public beta's own count. APP_VERSION stays the build number (cache, bug reports).
 const SHOWN_VERSION = 'Beta 0.2.2';
 // The dev log: what each release added, biggest first. Tapping the version opens it; a red dot marks a release
@@ -3718,7 +3718,7 @@ function communityRow(more = '') {
   return `<div class="grid3 community community3">
       <a class="btn" href="${DISCORD}" target="_blank" rel="noopener" data-count="discord-join"><span class="ico">💬</span> Discord</a>
       <button class="btn support-btn ${sup ? 'on' : ''}" data-act="supportTap"><span class="ico">${sup ? '⭐' : '☕'}</span> Support</button>
-      <button class="btn" data-act="bugReport"><span class="ico">🛠</span> Bug Report</button>
+      <button class="btn" data-act="bugReport" aria-label="Report a bug"><span class="ico">🛠</span> Bugs</button>
     </div>${more ? `<div class="grid2 community">${more}</div>` : ''}`;
 }
 // Support: Ko-fi for anyone who hasn't supported yet; your perks once you have.
